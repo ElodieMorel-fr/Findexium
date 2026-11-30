@@ -1,12 +1,14 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using P7CreateRestApi.Constants;
 using P7CreateRestApi.Models;
 using P7CreateRestApi.Services;
-using System.Security.Cryptography;
 
 namespace P7CreateRestApi.Controllers
 {
     [ApiController]
     [Route("[controller]")]
+    [Authorize(Roles = Roles.Admin)]
     public class UserController : ControllerBase
     {        
         private readonly IUserService _userService;
