@@ -7,16 +7,18 @@ namespace P7CreateRestApi.Services
     public class BidListService : IBidListService
     {
         private readonly IBidListRepository _bidListRepository;
+        private readonly ICurrentUserService _currentUserService;
 
-        public BidListService(IBidListRepository bidListRepository)
+        public BidListService(IBidListRepository bidListRepository, ICurrentUserService currentUserService)
         {
             _bidListRepository = bidListRepository;
+            _currentUserService = currentUserService;
         }
 
         public async Task<BidListResponse> CreateAsync(BidListRequest bidListRequest)
         {
             BidList bidList = MapToEntity(bidListRequest);
-            bidList.CreationName = string.Empty;  //TODO EML : mettre le nom de l'utilisateur connecté
+            bidList.CreationName = _currentUserService.UserName;
             bidList.CreationDate = DateTime.Now;
            
             await _bidListRepository.AddAsync(bidList);
@@ -38,7 +40,7 @@ namespace P7CreateRestApi.Services
                 return null;
             
             MapToEntity(bidListRequest, existingBidList);
-            existingBidList.RevisionName = string.Empty;  //TODO EML : mettre le nom de l'utilisateur connecté
+            existingBidList.RevisionName = _currentUserService.UserName;
             existingBidList.RevisionDate = DateTime.Now;
             await _bidListRepository.UpdateAsync(existingBidList);
 
