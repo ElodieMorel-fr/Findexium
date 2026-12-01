@@ -7,16 +7,18 @@ namespace P7CreateRestApi.Services
     public class TradeService : ITradeService
     {      
         private readonly ITradeRepository _tradeRepository;
+        private readonly ICurrentUserService _currentUserService;
 
-        public TradeService(ITradeRepository tradeRepository)
+        public TradeService(ITradeRepository tradeRepository, ICurrentUserService currentUserService)
         {
             _tradeRepository = tradeRepository;
+            _currentUserService = currentUserService;
         }
 
         public async Task<TradeResponse> CreateAsync(TradeRequest tradeRequest)
         {
             Trade trade = MapToEntity(tradeRequest);
-            trade.CreationName = string.Empty;  //TODO EML : mettre le nom de l'utilisateur connecté
+            trade.CreationName = _currentUserService.UserName;
             trade.CreationDate = DateTime.Now;
 
             await _tradeRepository.AddAsync(trade);
@@ -37,7 +39,7 @@ namespace P7CreateRestApi.Services
                 return null;
 
             MapToEntity(tradeRequest, existingTrade);
-            existingTrade.RevisionName = string.Empty;  //TODO EML : mettre le nom de l'utilisateur connecté
+            existingTrade.RevisionName = _currentUserService.UserName;
             existingTrade.RevisionDate = DateTime.Now;
             await _tradeRepository.UpdateAsync(existingTrade);
 

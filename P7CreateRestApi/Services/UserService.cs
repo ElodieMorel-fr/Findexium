@@ -1,53 +1,71 @@
-﻿using P7CreateRestApi.Domain;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using P7CreateRestApi.Data;
+using P7CreateRestApi.Domain;
 using P7CreateRestApi.Models;
-using P7CreateRestApi.Repositories;
 
 namespace P7CreateRestApi.Services
 {
     public class UserService : IUserService
-    {
-        private readonly IUserRepository _userRepository;
-        public UserService(IUserRepository userRepository)
-        {
-            _userRepository = userRepository;
+    {   
+        private readonly UserManager<User> _userManager;
+        private readonly RoleManager<IdentityRole<int>> _roleManager;
+        private readonly LocalDbContext _dbContext;
+        public UserService(UserManager<User> userManager, RoleManager<IdentityRole<int>> roleManager, LocalDbContext dbContext)
+        {     
+            _userManager = userManager;
+            _roleManager = roleManager;
+            _dbContext = dbContext;
         }
 
         public async Task<UserResponse> CreateAsync(UserRequest userRequest)
-        {
-            User user = MapToEntity(userRequest);            
+        {  
+            User user = MapToEntity(userRequest);
 
-            await _userRepository.AddAsync(user);
-            return MapToResponse(user);
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            ThrowIfIdentityFailed(await _userManager.CreateAsync(user, userRequest.Password));           
+            await SetOrChangeUserRoleAsync(user, userRequest.Role);
+            await transaction.CommitAsync();
+
+            return await MapToResponseAsync(user);
         }
 
         public async Task<UserResponse?> FindByIdAsync(int id)
         {
-            User? user = await _userRepository.FindByIdAsync(id);
-            return user == null ? null : MapToResponse(user);
+            User? user = await _userManager.FindByIdAsync(id.ToString());            
+            return user == null ? null : await MapToResponseAsync(user);
 
         }
 
         public async Task<UserResponse?> UpdateAsync(int id, UserRequest userRequest)
-        {
-            User? existingUser = await _userRepository.FindByIdAsync(id);
+        {                  
+            User? existingUser = await _userManager.FindByIdAsync(id.ToString());
             if (existingUser == null)
                 return null;
+            MapToEntity(userRequest, existingUser);
 
-            MapToEntity(userRequest, existingUser);   
-            await _userRepository.UpdateAsync(existingUser);
-
-            return MapToResponse(existingUser);
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            ThrowIfIdentityFailed(await _userManager.UpdateAsync(existingUser));            
+            await SetOrChangeUserRoleAsync(existingUser, userRequest.Role);
+            if(!string.IsNullOrWhiteSpace(userRequest.Password))
+            {                
+                ThrowIfIdentityFailed(await _userManager.RemovePasswordAsync(existingUser));
+                ThrowIfIdentityFailed(await _userManager.AddPasswordAsync(existingUser, userRequest.Password));                
+            }
+            await transaction.CommitAsync();
+            
+            return await MapToResponseAsync(existingUser);
 
         }
 
         public async Task<bool> DeleteAsync(int id)
-        {
-            User? user = await _userRepository.FindByIdAsync(id);
-            if (user == null)
+        {            
+            User? existingUser = await _userManager.FindByIdAsync(id.ToString());
+            if (existingUser == null)
                 return false;
 
-            await _userRepository.DeleteAsync(user);
-            return true;
+            IdentityResult result =  await _userManager.DeleteAsync(existingUser);            
+            return result.Succeeded;
 
         }
 
@@ -56,27 +74,49 @@ namespace P7CreateRestApi.Services
             if (user == null)
                 user = new User();
 
-            user.UserName = userRequest.UserName;
-            if (!string.IsNullOrEmpty(userRequest.Password))
-                user.Password = userRequest.Password;
-            user.FullName = userRequest.FullName;
-            user.Role = userRequest.Role;            
+            user.UserName = userRequest.UserName;            
+            user.FullName = userRequest.FullName;            
 
             return user;                
 
         }
 
-        private static UserResponse MapToResponse(User user)
+        private async Task<UserResponse> MapToResponseAsync(User user)
         {
+            string role = await GetUserRoleAsync(user);
             return new UserResponse()
             {
                 Id = user.Id,
-                UserName = user.UserName,               
+                UserName = user.UserName,
                 FullName = user.FullName,
-                Role = user.Role
-                
+                Role = role
+
             };
             
+        }
+
+        private async Task<string> GetUserRoleAsync(User user)
+        {
+            IList<string> roles = await _userManager.GetRolesAsync(user);
+            return roles.FirstOrDefault() ?? string.Empty;
+        }       
+
+        private async Task SetOrChangeUserRoleAsync(User user, string role)
+        {   
+            IList<string> currentRoles = await _userManager.GetRolesAsync(user);
+            if (currentRoles.Any(r => r == role))
+                return;
+
+            if (currentRoles.Any())
+                ThrowIfIdentityFailed(await _userManager.RemoveFromRolesAsync(user, currentRoles));
+
+            ThrowIfIdentityFailed(await _userManager.AddToRoleAsync(user, role));            
+        }
+
+        private void ThrowIfIdentityFailed(IdentityResult result)
+        {
+            if (!result.Succeeded)
+                throw new Exception(string.Join(" | ", result.Errors.Select(x => x.Description).ToList()));
         }
     }
 }
