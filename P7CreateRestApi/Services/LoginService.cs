@@ -21,6 +21,12 @@ namespace P7CreateRestApi.Services
 
         public async Task<string?> LoginAsync(LoginModel loginModel)
         {
+            var jwtKey = _configuration["JWT:Key"];            
+            if (string.IsNullOrEmpty(jwtKey))
+                throw new InvalidOperationException("Le secret 'JWT:Key' doit être configuré !");
+            if (jwtKey.Length < 32)
+                throw new InvalidOperationException("Le secret 'JWT:Key' doit contenir au moins 32 caractères !");
+
             User? user = await _userManager.FindByNameAsync(loginModel.UserName);
             if (user == null || !await _userManager.CheckPasswordAsync(user, loginModel.Password))
                 return null;
@@ -33,7 +39,8 @@ namespace P7CreateRestApi.Services
             };
             claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JWT:Key"]!));
+            
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
             var token = new JwtSecurityToken(
                 issuer: _configuration["JWT:Issuer"],
                 audience: _configuration["JWT:Audience"],
