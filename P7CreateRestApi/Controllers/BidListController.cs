@@ -11,28 +11,34 @@ namespace P7CreateRestApi.Controllers
     public class BidListController : ControllerBase
     {
         private readonly IBidListService _bidListService;
-        public BidListController(IBidListService bidListService)
+        private readonly ILogger<BidListController> _logger;
+        public BidListController(IBidListService bidListService, ILogger<BidListController> logger)
         {
             _bidListService = bidListService;
+            _logger = logger;
         }        
        
         [HttpPost]        
         public async Task<IActionResult> AddBid([FromBody] BidListRequest bidListRequest)
         {            
             BidListResponse newBid = await _bidListService.CreateAsync(bidListRequest);
+            _logger.LogInformation("BidList {BidListId} ajoutée par l'utilisateur {UserName}", newBid.BidListId, User.Identity?.Name);
             return Ok(newBid);
         }
 
         [HttpGet]
         [Route("{id}")]
-        
         public async Task<IActionResult> GetBidById(int id)
         {
             BidListResponse? bid = await _bidListService.FindByIdAsync(id);
             if (bid == null)
+            {
+                _logger.LogWarning("BidList {BidListId} introuvable, récupération impossible, demandée par l'utilisateur {UserName}", id, User.Identity?.Name);
                 return NotFound();
-            else
-                return Ok(bid);
+            }
+           
+            _logger.LogInformation("BidList {BidListId} récupérée par {UserName}", bid.BidListId, User.Identity?.Name);            
+            return Ok(bid);           
         }
 
         [HttpPut]
@@ -42,8 +48,11 @@ namespace P7CreateRestApi.Controllers
             // TODO: check required fields, if valid call service to update Bid and return list Bid
             BidListResponse? bid = await _bidListService.UpdateAsync(id, bidListRequest);
             if (bid == null)
+            {
+                _logger.LogWarning("BidList {BidListId} introuvable, modification impossible, demandée par l'utilisateur {UserName}", id, User.Identity?.Name);
                 return NotFound();
-
+            }
+            _logger.LogInformation("BidList {BidListId} modifiée par l'utilisateur {UserName}", bid.BidListId, User.Identity?.Name);
             return Ok(bid);
         }
 
@@ -52,8 +61,12 @@ namespace P7CreateRestApi.Controllers
         public async Task<IActionResult> DeleteBid(int id)
         {
             if(!await _bidListService.DeleteAsync(id))
+            {
+                _logger.LogWarning("BidList {BidListId} introuvable, suppression impossible, demandée par l'utilisateur {UserName}", id, User.Identity?.Name);
                 return NotFound();
-            
+            }
+
+            _logger.LogInformation("BidList {BidListId} supprimée par l'utilisateur {UserName}", id, User.Identity?.Name);
             return Ok();
         }
     }
