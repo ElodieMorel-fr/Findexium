@@ -11,9 +11,11 @@ namespace P7CreateRestApi.Controllers
     public class LoginController : ControllerBase
     {
         private readonly ILoginService _loginService;
-        public LoginController(ILoginService loginService)
+        private readonly ILogger<LoginController> _logger;
+        public LoginController(ILoginService loginService, ILogger<LoginController> logger)
         {
             _loginService = loginService;
+            _logger = logger;
         }
 
         [HttpPost]        
@@ -21,7 +23,13 @@ namespace P7CreateRestApi.Controllers
         {
             string? token = await _loginService.LoginAsync(loginModel);
             if (token == null)
-                return Unauthorized("Identifiant ou mot de passe incorrect.");
+            {
+                string error = "Identifiant ou mot de passe incorrect.";
+                _logger.LogWarning("Authentification de l'utilisateur '{UserName}' : '{Error}'",loginModel.UserName, error);                
+                return Unauthorized(error);
+            }
+
+            _logger.LogInformation("Authentification de l'utilisateur '{UserName}' réussie", loginModel.UserName);
             return Ok(new { token });
         }            
     }
