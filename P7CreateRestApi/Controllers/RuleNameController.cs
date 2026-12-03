@@ -11,16 +11,19 @@ namespace P7CreateRestApi.Controllers
     public class RuleNameController : ControllerBase
     {
         private readonly IRuleNameService _ruleNameService;
+        private readonly ILogger<RuleNameController> _logger;
 
-        public RuleNameController(IRuleNameService ruleNameService)
+        public RuleNameController(IRuleNameService ruleNameService, ILogger<RuleNameController> logger)
         {
             _ruleNameService = ruleNameService;
+            _logger = logger;
         }
 
         [HttpPost]        
         public async Task<IActionResult> AddRuleName([FromBody] RuleNameRequest ruleNameRequest)
         {
             RuleNameResponse newRuleName = await _ruleNameService.CreateAsync(ruleNameRequest);
+            _logger.LogInformation("RuleName {RuleNameId} ajouté par l'utilisateur {UserName}", newRuleName.Id, User.Identity?.Name);
             return Ok(newRuleName);
         }
 
@@ -30,9 +33,13 @@ namespace P7CreateRestApi.Controllers
         {
             RuleNameResponse? ruleName = await _ruleNameService.FindByIdAsync(id);
             if (ruleName == null)
+            {
+                _logger.LogWarning("RuleName {RuleNameId} introuvable, récupération impossible, demandé par l'utilisateur {UserName}", id, User.Identity?.Name);
                 return NotFound();
-            else
-                return Ok(ruleName);
+            }
+
+            _logger.LogInformation("RuleName {RuleNameId} récupéré par {UserName}", ruleName.Id, User.Identity?.Name);
+            return Ok(ruleName);
         }
 
         [HttpPut]
@@ -41,8 +48,12 @@ namespace P7CreateRestApi.Controllers
         {
             RuleNameResponse? ruleName = await _ruleNameService.UpdateAsync(id, ruleNameRequest);
             if (ruleName == null)
+            {
+                _logger.LogWarning("RuleName {RuleNameId} introuvable, modification impossible, demandé par l'utilisateur {UserName}", id, User.Identity?.Name);
                 return NotFound();
+            }
 
+            _logger.LogInformation("RuleName {RuleNameId} modifié par l'utilisateur {UserName}", ruleName.Id, User.Identity?.Name);
             return Ok(ruleName);
         }
 
@@ -51,8 +62,12 @@ namespace P7CreateRestApi.Controllers
         public async Task<IActionResult> DeleteRuleName(int id)
         {
             if (!await _ruleNameService.DeleteAsync(id))
+            {
+                _logger.LogWarning("RuleName {RuleNameId} introuvable, suppression impossible, demandé par l'utilisateur {UserName}", id, User.Identity?.Name);
                 return NotFound();
+            }
 
+            _logger.LogInformation("RuleName {RuleNameId} supprimé par l'utilisateur {UserName}", id, User.Identity?.Name);
             return Ok();
         }
     }
