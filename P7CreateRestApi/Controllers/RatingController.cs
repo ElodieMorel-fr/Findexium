@@ -11,10 +11,12 @@ namespace P7CreateRestApi.Controllers
     public class RatingController : ControllerBase
     {
         private readonly IRatingService _ratingService;
+        private readonly ILogger<RatingController> _logger;
 
-        public RatingController(IRatingService ratingService)
+        public RatingController(IRatingService ratingService, ILogger<RatingController> logger)
         {
             _ratingService = ratingService;
+            _logger = logger;
         }
 
        
@@ -22,6 +24,7 @@ namespace P7CreateRestApi.Controllers
         public async Task<IActionResult> AddRating([FromBody]RatingRequest ratingRequest)
         {
             RatingResponse newRating = await _ratingService.CreateAsync(ratingRequest);
+            _logger.LogInformation("Rating {RatingId} ajouté par l'utilisateur {UserName}", newRating.Id, User.Identity?.Name);
             return Ok(newRating);
         }
 
@@ -31,9 +34,13 @@ namespace P7CreateRestApi.Controllers
         {
             RatingResponse? rating = await _ratingService.FindByIdAsync(id);
             if (rating == null)
+            {
+                _logger.LogWarning("Rating {RatingId} introuvable, récupération impossible, demandé par l'utilisateur {UserName}", id, User.Identity?.Name);
                 return NotFound();
-            else
-                return Ok(rating);
+            }
+
+            _logger.LogInformation("Rating {RatingId} récupéré par {UserName}", rating.Id, User.Identity?.Name);
+            return Ok(rating);
         }
 
         [HttpPut]
@@ -42,8 +49,12 @@ namespace P7CreateRestApi.Controllers
         {         
             RatingResponse? rating = await _ratingService.UpdateAsync(id, ratingRequest);
             if (rating == null)
+            {
+                _logger.LogWarning("Rating {RatingId} introuvable, modification impossible, demandé par l'utilisateur {UserName}", id, User.Identity?.Name);
                 return NotFound();
+            }
 
+            _logger.LogInformation("Rating {RatingId} modifié par l'utilisateur {UserName}", rating.Id, User.Identity?.Name);
             return Ok(rating);
         }
 
@@ -52,8 +63,12 @@ namespace P7CreateRestApi.Controllers
         public async Task<IActionResult> DeleteRating(int id)
         {            
             if (!await _ratingService.DeleteAsync(id))
+            {
+                _logger.LogWarning("Rating {RatingId} introuvable, suppression impossible, demandé par l'utilisateur {UserName}", id, User.Identity?.Name);
                 return NotFound();
+            }
 
+            _logger.LogInformation("Rating {RatingId} supprimé par l'utilisateur {UserName}", id, User.Identity?.Name);
             return Ok();
         }
     }
