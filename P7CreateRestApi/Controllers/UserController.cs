@@ -12,11 +12,12 @@ namespace P7CreateRestApi.Controllers
     public class UserController : ControllerBase
     {        
         private readonly IUserService _userService;
+        private readonly ILogger<UserController> _logger;
 
-        public UserController(IUserService userService)
-        {
-     
+        public UserController(IUserService userService, ILogger<UserController> logger)
+        {     
             _userService = userService;
+            _logger = logger;
         }
         
 
@@ -24,6 +25,7 @@ namespace P7CreateRestApi.Controllers
         public async Task<IActionResult> AddUser([FromBody] UserRequest userRequest)
         {
             UserResponse newUser = await _userService.CreateAsync(userRequest);
+            _logger.LogInformation("User {UserId} ajouté par l'utilisateur {UserName}", newUser.Id, User.Identity?.Name);
             return Ok(newUser);
         }
 
@@ -33,9 +35,13 @@ namespace P7CreateRestApi.Controllers
         {
             UserResponse? user = await _userService.FindByIdAsync(id);
             if (user == null)
+            {
+                _logger.LogWarning("User {UserId} introuvable, récupération impossible, demandé par l'utilisateur {UserName}", id, User.Identity?.Name);
                 return NotFound("Invalid user Id:" + id);
-            else
-                return Ok(user);
+            }
+
+            _logger.LogInformation("User {UserId} récupéré par {UserName}", user.Id, User.Identity?.Name);
+            return Ok(user);
         }
 
         [HttpPut]
@@ -44,8 +50,12 @@ namespace P7CreateRestApi.Controllers
         {
             UserResponse? user = await _userService.UpdateAsync(id, userRequest);
             if (user == null)
+            {
+                _logger.LogWarning("User {UserId} introuvable, modification impossible, demandé par l'utilisateur {UserName}", id, User.Identity?.Name);
                 return NotFound();
+            }
 
+            _logger.LogInformation("User {UserId} modifié par l'utilisateur {UserName}", user.Id, User.Identity?.Name);
             return Ok(user);
         }
 
@@ -54,8 +64,12 @@ namespace P7CreateRestApi.Controllers
         public async Task<IActionResult> DeleteUser(int id)
         {
             if (!await _userService.DeleteAsync(id))
+            {
+                _logger.LogWarning("User {UserId} introuvable, suppression impossible, demandé par l'utilisateur {UserName}", id, User.Identity?.Name);
                 return NotFound("Invalid user Id:" + id);
+            }
 
+            _logger.LogInformation("User {UserId} supprimé par l'utilisateur {UserName}", id, User.Identity?.Name);
             return Ok();
 
         }
