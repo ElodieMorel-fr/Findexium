@@ -1,9 +1,15 @@
-﻿namespace P7CreateRestApi.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace P7CreateRestApi.Models
 {
     public class BidListRequest
     {
+        [Required(ErrorMessage ="Le compte est obligatoire")]
         public string Account { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Le type de l'offre est obligatoire")]
         public string BidType { get; set; } = string.Empty;
+
         public double? BidQuantity { get; set; }
         public double? AskQuantity { get; set; }
         public double? Bid { get; set; }
