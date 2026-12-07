@@ -6,7 +6,7 @@ namespace P7CreateRestApi.Data
 {
     public static class DataSeeder
     {
-        public static async Task SeedAsync(RoleManager<IdentityRole<int>> roleManager, UserManager<User> userManager, IConfiguration configuration)
+        public static async Task SeedAsync(RoleManager<IdentityRole<int>> roleManager, UserManager<User> userManager, string initialAdminPassword)
         {
            if (!roleManager.Roles.Any())
            {                
@@ -15,13 +15,12 @@ namespace P7CreateRestApi.Data
            }
 
            if(!userManager.Users.Any())
-            {
-                string? password = configuration["InitialAdminPassword"];               
+            {                          
                 User admin = new User() { UserName = "admin",FullName= $"{Roles.Admin} initial" };
-                if (string.IsNullOrWhiteSpace(password))
+                if (string.IsNullOrWhiteSpace(initialAdminPassword))
                     throw new InvalidOperationException("Le secret 'InitialAdminPassword' doit être configuré avant le démarrage de l'application");
                 
-                IdentityResult result =  await userManager.CreateAsync(admin, password);                
+                IdentityResult result =  await userManager.CreateAsync(admin, initialAdminPassword);                
                 if (!result.Succeeded)
                     throw new InvalidOperationException($"Création de l'utilisateur {admin.UserName} impossible : {string.Join(" ; " ,result.Errors.Select(err => err.Description))}");
 

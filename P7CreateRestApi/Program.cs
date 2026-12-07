@@ -108,7 +108,7 @@ using (var scope = app.Services.CreateScope())
 {
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
-    await DataSeeder.SeedAsync(roleManager, userManager, configuration);
+    await DataSeeder.SeedAsync(roleManager, userManager, configuration["InitialAdminPassword"]);
 }
 
 app.UseHttpsRedirection();
