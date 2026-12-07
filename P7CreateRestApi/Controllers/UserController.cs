@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using P7CreateRestApi.Constants;
+using P7CreateRestApi.Exceptions;
 using P7CreateRestApi.Models;
 using P7CreateRestApi.Services;
 
@@ -24,9 +25,17 @@ namespace P7CreateRestApi.Controllers
         [HttpPost]        
         public async Task<IActionResult> AddUser([FromBody] UserRequest userRequest)
         {
-            UserResponse newUser = await _userService.CreateAsync(userRequest);
-            _logger.LogInformation("User {UserId} ajouté par l'utilisateur {UserName}", newUser.Id, User.Identity?.Name);
-            return Ok(newUser);
+            try
+            {
+                UserResponse newUser = await _userService.CreateAsync(userRequest);
+                _logger.LogInformation("User {UserId} ajouté par l'utilisateur {UserName}", newUser.Id, User.Identity?.Name);
+                return Ok(newUser);
+            }
+            catch (BusinessException ex)
+            {
+                _logger.LogWarning("{UserName} n'a pu créer un User : {Error}", User.Identity?.Name, ex.Message);
+                return BadRequest(ex.Message);
+            }            
         }
 
         [HttpGet]
@@ -48,15 +57,23 @@ namespace P7CreateRestApi.Controllers
         [Route("{id}")]
         public async Task<IActionResult> UpdateUser(int id, [FromBody] UserRequest userRequest)
         {
-            UserResponse? user = await _userService.UpdateAsync(id, userRequest);
-            if (user == null)
+            try
             {
-                _logger.LogWarning("User {UserId} introuvable, modification impossible, demandé par l'utilisateur {UserName}", id, User.Identity?.Name);
-                return NotFound();
-            }
+                UserResponse? user = await _userService.UpdateAsync(id, userRequest);
+                if (user == null)
+                {
+                    _logger.LogWarning("User {UserId} introuvable, modification impossible, demandé par l'utilisateur {UserName}", id, User.Identity?.Name);
+                    return NotFound();
+                }
 
-            _logger.LogInformation("User {UserId} modifié par l'utilisateur {UserName}", user.Id, User.Identity?.Name);
-            return Ok(user);
+                _logger.LogInformation("User {UserId} modifié par l'utilisateur {UserName}", user.Id, User.Identity?.Name);
+                return Ok(user);
+            }
+            catch (BusinessException ex)
+            {
+                _logger.LogWarning("{UserName} n'a pu modifier le User {UserId}: {Error}", User.Identity?.Name, id, ex.Message);
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpDelete]
