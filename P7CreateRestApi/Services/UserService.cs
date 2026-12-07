@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using P7CreateRestApi.Data;
 using P7CreateRestApi.Domain;
+using P7CreateRestApi.Exceptions;
 using P7CreateRestApi.Models;
 
 namespace P7CreateRestApi.Services
@@ -102,7 +103,10 @@ namespace P7CreateRestApi.Services
         }       
 
         private async Task SetOrChangeUserRoleAsync(User user, string role)
-        {   
+        {
+            if (await _roleManager.RoleExistsAsync(role) ==  false)
+                throw new BusinessException($"Le rôle '{role}' n'existe pas en base!");
+
             IList<string> currentRoles = await _userManager.GetRolesAsync(user);
             if (currentRoles.Any(r => r == role))
                 return;
@@ -116,7 +120,7 @@ namespace P7CreateRestApi.Services
         private void ThrowIfIdentityFailed(IdentityResult result)
         {
             if (!result.Succeeded)
-                throw new Exception(string.Join(" | ", result.Errors.Select(x => x.Description).ToList()));
+                throw new BusinessException(string.Join(" | ", result.Errors.Select(x => x.Description).ToList()));
         }
     }
 }

@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using P7CreateRestApi.Data;
 using P7CreateRestApi.Domain;
+using P7CreateRestApi.Options;
 using P7CreateRestApi.Repositories;
 using P7CreateRestApi.Services;
 using System.Text;
@@ -47,7 +48,9 @@ builder.Services.AddIdentityCore<User>()
     .AddRoles<IdentityRole<int>>()
     .AddEntityFrameworkStores<LocalDbContext>();
 
-string jwtKey = builder.Configuration["JWT:Key"] ?? throw new InvalidOperationException("JWT:Key n'est pas configuré!");
+JwtOptions jwtOptions = configuration.GetSection("JWT").Get<JwtOptions>() ?? throw new InvalidOperationException("La section JWT n'est pas configurée!");
+if(string.IsNullOrWhiteSpace(jwtOptions.Key))
+    throw new InvalidOperationException("JWT:Key n'est pas configuré!");
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -61,9 +64,9 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        ValidIssuer = builder.Configuration["JWT:Issuer"],
-        ValidAudience = builder.Configuration["JWT:Audience"],
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+        ValidIssuer = jwtOptions.Issuer,
+        ValidAudience = jwtOptions.Audience,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.Key))
     };
 });
 builder.Services.AddAuthorization();
@@ -90,6 +93,7 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ILoginService, LoginService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.Configure<JwtOptions>(configuration.GetSection("JWT"));
 
 var app = builder.Build();
 
@@ -104,7 +108,8 @@ using (var scope = app.Services.CreateScope())
 {
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
-    await DataSeeder.SeedAsync(roleManager, userManager, configuration);
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    await DataSeeder.SeedAsync(roleManager, userManager, configuration["InitialAdminPassword"],logger);
 }
 
 app.UseHttpsRedirection();

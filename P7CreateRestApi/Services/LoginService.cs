@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using P7CreateRestApi.Domain;
 using P7CreateRestApi.Models;
+using P7CreateRestApi.Options;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -11,20 +13,19 @@ namespace P7CreateRestApi.Services
     public class LoginService : ILoginService
     {
         private readonly UserManager<User> _userManager;
-        private readonly IConfiguration _configuration;
-        public LoginService(UserManager<User> userManager, IConfiguration configuration)
+        private readonly JwtOptions _jwtOptions;
+        public LoginService(UserManager<User> userManager, IOptions<JwtOptions> jwtOptions)
         {
             _userManager = userManager;
-            _configuration = configuration;
+            _jwtOptions = jwtOptions.Value;
             
         }
 
         public async Task<string?> LoginAsync(LoginModel loginModel)
-        {
-            var jwtKey = _configuration["JWT:Key"];            
-            if (string.IsNullOrEmpty(jwtKey))
+        {            
+            if (string.IsNullOrEmpty(_jwtOptions.Key))
                 throw new InvalidOperationException("Le secret 'JWT:Key' doit être configuré !");
-            if (jwtKey.Length < 32)
+            if (_jwtOptions.Key.Length < 32)
                 throw new InvalidOperationException("Le secret 'JWT:Key' doit contenir au moins 32 caractères !");
 
             User? user = await _userManager.FindByNameAsync(loginModel.UserName);
@@ -40,12 +41,12 @@ namespace P7CreateRestApi.Services
             claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
             
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOptions.Key));
             var token = new JwtSecurityToken(
-                issuer: _configuration["JWT:Issuer"],
-                audience: _configuration["JWT:Audience"],
+                issuer: _jwtOptions.Issuer,
+                audience: _jwtOptions.Audience,
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(int.Parse(_configuration["JWT:ExpirationTime"] ?? "60")),
+                expires: DateTime.UtcNow.AddMinutes(_jwtOptions.ExpirationTime),
                 signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
 
             return new JwtSecurityTokenHandler().WriteToken(token);

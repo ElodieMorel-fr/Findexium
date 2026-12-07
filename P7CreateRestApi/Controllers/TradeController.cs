@@ -11,16 +11,19 @@ namespace P7CreateRestApi.Controllers
     public class TradeController : ControllerBase
     {
         private readonly ITradeService _tradeService;
+        private readonly ILogger<TradeController> _logger;
 
-        public TradeController(ITradeService tradeService)
+        public TradeController(ITradeService tradeService, ILogger<TradeController> logger)
         {
             _tradeService = tradeService;
+            _logger = logger;
         }
         
         [HttpPost]        
         public async Task<IActionResult> AddTrade([FromBody] TradeRequest tradeRequest)
         {
             TradeResponse newTrade = await _tradeService.CreateAsync(tradeRequest);
+            _logger.LogInformation("Trade {TradeId} ajoutée par l'utilisateur {UserName}", newTrade.TradeId, User.Identity?.Name);
             return Ok(newTrade);
         }
 
@@ -30,9 +33,13 @@ namespace P7CreateRestApi.Controllers
         {
             TradeResponse? trade = await _tradeService.FindByIdAsync(id);
             if (trade == null)
+            {
+                _logger.LogWarning("Trade {TradeId} introuvable, récupération impossible, demandée par l'utilisateur {UserName}", id, User.Identity?.Name);
                 return NotFound();
-            else
-                return Ok(trade);
+            }
+
+            _logger.LogInformation("Trade {TradeId} récupérée par {UserName}", trade.TradeId, User.Identity?.Name);
+            return Ok(trade);
         }
 
         [HttpPut]
@@ -41,8 +48,12 @@ namespace P7CreateRestApi.Controllers
         {            
             TradeResponse? trade = await _tradeService.UpdateAsync(id, tradeRequest);
             if (trade == null)
+            {
+                _logger.LogWarning("Trade {TradeId} introuvable, modification impossible, demandée par l'utilisateur {UserName}", id, User.Identity?.Name);
                 return NotFound();
+            }
 
+            _logger.LogInformation("Trade {TradeId} modifiée par l'utilisateur {UserName}", trade.TradeId, User.Identity?.Name);
             return Ok(trade);
         }
 
@@ -51,8 +62,12 @@ namespace P7CreateRestApi.Controllers
         public async Task<IActionResult> DeleteTrade(int id)
         {
             if (!await _tradeService.DeleteAsync(id))
+            {
+                _logger.LogWarning("Trade {TradeId} introuvable, suppression impossible, demandée par l'utilisateur {UserName}", id, User.Identity?.Name);
                 return NotFound();
+            }
 
+            _logger.LogInformation("Trade {TradeId} supprimée par l'utilisateur {UserName}", id, User.Identity?.Name);
             return Ok();
         }
     }
