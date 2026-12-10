@@ -37,15 +37,14 @@ namespace P7CreateRestApi.Controllers
                 return NotFound();
             }
            
-            _logger.LogInformation("BidList {BidListId} récupérée par {UserName}", bid.BidListId, User.Identity?.Name);            
+            _logger.LogInformation("BidList {BidListId} récupérée par l'utilisateur '{UserName}'", bid.BidListId, User.Identity?.Name);            
             return Ok(bid);           
         }
 
         [HttpPut]
         [Route("{id}")]
         public async Task<IActionResult> UpdateBid(int id, [FromBody] BidListRequest bidListRequest)
-        {
-            // TODO: check required fields, if valid call service to update Bid and return list Bid
+        {            
             BidListResponse? bid = await _bidListService.UpdateAsync(id, bidListRequest);
             if (bid == null)
             {
@@ -68,6 +67,14 @@ namespace P7CreateRestApi.Controllers
 
             _logger.LogInformation("BidList {BidListId} supprimée par l'utilisateur {UserName}", id, User.Identity?.Name);
             return Ok();
+        }
+
+        [HttpGet]        
+        public async Task<IActionResult> GetAllBids()
+        {
+            List<BidListResponse> bidListResponses = await _bidListService.GetAllAsync();
+            _logger.LogInformation("Liste récupérée par l'utilisateur '{UserName}' : {count} BidList(s)", User.Identity?.Name, bidListResponses.Count());
+            return Ok(bidListResponses);            
         }
     }
 }

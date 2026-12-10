@@ -59,6 +59,16 @@ namespace P7CreateRestApi.Services
 
         }
 
+        public async Task<List<BidListResponse>> GetAllAsync() 
+        {
+            var response = new List<BidListResponse>();
+            foreach (var bidList in await _bidListRepository.GetAllAsync())
+            {
+                response.Add(MapToResponse(bidList));
+            }
+            return response;
+        }
+
         private static BidList MapToEntity(BidListRequest bidListRequest, BidList? bidList = null)
         {
             if (bidList == null)

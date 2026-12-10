@@ -11,5 +11,7 @@ namespace P7CreateRestApi.Repositories
         Task UpdateAsync(BidList bidList);
 
         Task DeleteAsync(BidList bidList);
+
+        Task<List<BidList>> GetAllAsync();
     }
 }
