@@ -11,5 +11,7 @@ namespace P7CreateRestApi.Repositories
         Task UpdateAsync(Rating rating);
 
         Task DeleteAsync(Rating rating);
+
+        Task<List<Rating>> GetAllAsync();
     }
 }
