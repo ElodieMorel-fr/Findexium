@@ -38,15 +38,14 @@ namespace P7CreateRestApi.Controllers
                 return NotFound();
             }
 
-            _logger.LogInformation("CurvePoint {CurvePointId} récupéré par {UserName}", curvePoint.Id, User.Identity?.Name);
+            _logger.LogInformation("CurvePoint {CurvePointId} récupéré par l'utilisateur '{UserName}'", curvePoint.Id, User.Identity?.Name);
             return Ok(curvePoint);
         }
 
         [HttpPut]
         [Route("{id}")]
         public async Task<IActionResult> UpdateCurvePoint(int id, [FromBody] CurvePointRequest curvePointRequest)
-        {
-            // TODO: check required fields, if valid call service to update Curve and return Curve list
+        {            
             CurvePointResponse? curvePoint = await _curvePointService.UpdateAsync(id, curvePointRequest);
             if (curvePoint == null)
             {
@@ -70,6 +69,14 @@ namespace P7CreateRestApi.Controllers
 
             _logger.LogInformation("CurvePoint {CurvePointId} supprimé par l'utilisateur {UserName}", id, User.Identity?.Name);
             return Ok();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllCurvePoints()
+        {
+            List<CurvePointResponse> curvePointResponses = await _curvePointService.GetAllAsync();
+            _logger.LogInformation("Liste récupérée par l'utilisateur '{UserName}' : {count} CurvePoint(s)", User.Identity?.Name, curvePointResponses.Count());
+            return Ok(curvePointResponses);
         }
     }
 }

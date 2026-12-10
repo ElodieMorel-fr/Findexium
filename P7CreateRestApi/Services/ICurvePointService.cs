@@ -12,5 +12,7 @@ namespace P7CreateRestApi.Services
         
         Task<bool> DeleteAsync(int id);
 
+        Task<List<CurvePointResponse>> GetAllAsync();
+
     }
 }

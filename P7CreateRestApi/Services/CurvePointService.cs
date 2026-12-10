@@ -53,6 +53,16 @@ namespace P7CreateRestApi.Services
 
         }
 
+        public async Task<List<CurvePointResponse>> GetAllAsync()
+        {
+            var response = new List<CurvePointResponse>();
+            foreach (var curvePoint in await _curvePointRepository.GetAllAsync())
+            {
+                response.Add(MapToResponse(curvePoint));
+            }
+            return response;
+        }
+
 
         private static CurvePoint MapToEntity(CurvePointRequest curvePointRequest, CurvePoint? curvePoint = null)
         {

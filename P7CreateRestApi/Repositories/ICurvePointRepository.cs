@@ -11,5 +11,7 @@ namespace P7CreateRestApi.Repositories
         Task UpdateAsync(CurvePoint curvePoint);
 
         Task DeleteAsync(CurvePoint curvePoint);
+
+        Task<List<CurvePoint>> GetAllAsync();
     }
 }
