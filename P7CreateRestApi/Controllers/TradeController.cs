@@ -35,10 +35,10 @@ namespace P7CreateRestApi.Controllers
             if (trade == null)
             {
                 _logger.LogWarning("Trade {TradeId} introuvable, récupération impossible, demandée par l'utilisateur '{UserName}'", id, User.Identity?.Name);
-                return NotFound();
+                return NotFound($"Trade {id} introuvable");
             }
 
-            _logger.LogInformation("Trade {TradeId} récupérée par '{UserName}'", trade.TradeId, User.Identity?.Name);
+            _logger.LogInformation("Trade {TradeId} récupérée par l'utilisateur '{UserName}'", trade.TradeId, User.Identity?.Name);
             return Ok(trade);
         }
 
@@ -50,7 +50,7 @@ namespace P7CreateRestApi.Controllers
             if (trade == null)
             {
                 _logger.LogWarning("Trade {TradeId} introuvable, modification impossible, demandée par l'utilisateur '{UserName}'", id, User.Identity?.Name);
-                return NotFound();
+                return NotFound($"Trade {id} introuvable");
             }
 
             _logger.LogInformation("Trade {TradeId} modifiée par l'utilisateur '{UserName}'", trade.TradeId, User.Identity?.Name);
@@ -64,7 +64,7 @@ namespace P7CreateRestApi.Controllers
             if (!await _tradeService.DeleteAsync(id))
             {
                 _logger.LogWarning("Trade {TradeId} introuvable, suppression impossible, demandée par l'utilisateur '{UserName}'", id, User.Identity?.Name);
-                return NotFound();
+                return NotFound($"Trade {id} introuvable");
             }
 
             _logger.LogInformation("Trade {TradeId} supprimée par l'utilisateur '{UserName}'", id, User.Identity?.Name);
@@ -75,7 +75,7 @@ namespace P7CreateRestApi.Controllers
         public async Task<IActionResult> GetAllTrades()
         {
             List<TradeResponse> tradeResponses = await _tradeService.GetAllAsync();
-            _logger.LogInformation("Liste récupérée par l'utilisateur '{UserName}' : {count} Trade(s)", User.Identity?.Name, tradeResponses.Count());
+            _logger.LogInformation("Liste récupérée par l'utilisateur '{UserName}' : {Count} Trade(s)", User.Identity?.Name, tradeResponses.Count);
             return Ok(tradeResponses);
         }
     }

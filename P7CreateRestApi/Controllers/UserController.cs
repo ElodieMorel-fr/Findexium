@@ -46,7 +46,7 @@ namespace P7CreateRestApi.Controllers
             if (user == null)
             {
                 _logger.LogWarning("User {UserId} introuvable, récupération impossible, demandé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
-                return NotFound("Invalid user Id:" + id);
+                return NotFound($"User {id} introuvable");
             }
 
             _logger.LogInformation("User {UserId} récupéré par l'utilisateur '{UserName}'", user.Id, User.Identity?.Name);
@@ -63,7 +63,7 @@ namespace P7CreateRestApi.Controllers
                 if (user == null)
                 {
                     _logger.LogWarning("User {UserId} introuvable, modification impossible, demandé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
-                    return NotFound();
+                    return NotFound($"User {id} introuvable");
                 }
 
                 _logger.LogInformation("User {UserId} modifié par l'utilisateur '{UserName}'", user.Id, User.Identity?.Name);
@@ -83,7 +83,7 @@ namespace P7CreateRestApi.Controllers
             if (!await _userService.DeleteAsync(id))
             {
                 _logger.LogWarning("User {UserId} introuvable, suppression impossible, demandé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
-                return NotFound("Invalid user Id:" + id);
+                return NotFound($"User {id} introuvable");
             }
 
             _logger.LogInformation("User {UserId} supprimé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
@@ -95,7 +95,7 @@ namespace P7CreateRestApi.Controllers
         public async Task<IActionResult> GetAllUsers()
         {
             List<UserResponse> userResponses = await _userService.GetAllAsync();
-            _logger.LogInformation("Liste récupérée par l'utilisateur '{UserName}' : {count} User(s)", User.Identity?.Name, userResponses.Count());
+            _logger.LogInformation("Liste récupérée par l'utilisateur '{UserName}' : {Count} User(s)", User.Identity?.Name, userResponses.Count);
             return Ok(userResponses);
         }
 

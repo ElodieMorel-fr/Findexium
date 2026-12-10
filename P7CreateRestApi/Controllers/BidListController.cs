@@ -22,7 +22,7 @@ namespace P7CreateRestApi.Controllers
         public async Task<IActionResult> AddBid([FromBody] BidListRequest bidListRequest)
         {            
             BidListResponse newBid = await _bidListService.CreateAsync(bidListRequest);
-            _logger.LogInformation("BidList {BidListId} ajoutée par l'utilisateur {UserName}", newBid.BidListId, User.Identity?.Name);
+            _logger.LogInformation("BidList {BidListId} ajoutée par l'utilisateur '{UserName}'", newBid.BidListId, User.Identity?.Name);
             return Ok(newBid);
         }
 
@@ -33,8 +33,8 @@ namespace P7CreateRestApi.Controllers
             BidListResponse? bid = await _bidListService.FindByIdAsync(id);
             if (bid == null)
             {
-                _logger.LogWarning("BidList {BidListId} introuvable, récupération impossible, demandée par l'utilisateur {UserName}", id, User.Identity?.Name);
-                return NotFound();
+                _logger.LogWarning("BidList {BidListId} introuvable, récupération impossible, demandée par l'utilisateur '{UserName}'", id, User.Identity?.Name);
+                return NotFound($"BidList {id} introuvable");
             }
            
             _logger.LogInformation("BidList {BidListId} récupérée par l'utilisateur '{UserName}'", bid.BidListId, User.Identity?.Name);            
@@ -48,10 +48,10 @@ namespace P7CreateRestApi.Controllers
             BidListResponse? bid = await _bidListService.UpdateAsync(id, bidListRequest);
             if (bid == null)
             {
-                _logger.LogWarning("BidList {BidListId} introuvable, modification impossible, demandée par l'utilisateur {UserName}", id, User.Identity?.Name);
-                return NotFound();
+                _logger.LogWarning("BidList {BidListId} introuvable, modification impossible, demandée par l'utilisateur '{UserName}'", id, User.Identity?.Name);
+                return NotFound($"BidList {id} introuvable");
             }
-            _logger.LogInformation("BidList {BidListId} modifiée par l'utilisateur {UserName}", bid.BidListId, User.Identity?.Name);
+            _logger.LogInformation("BidList {BidListId} modifiée par l'utilisateur '{UserName}'", bid.BidListId, User.Identity?.Name);
             return Ok(bid);
         }
 
@@ -61,11 +61,11 @@ namespace P7CreateRestApi.Controllers
         {
             if(!await _bidListService.DeleteAsync(id))
             {
-                _logger.LogWarning("BidList {BidListId} introuvable, suppression impossible, demandée par l'utilisateur {UserName}", id, User.Identity?.Name);
-                return NotFound();
+                _logger.LogWarning("BidList {BidListId} introuvable, suppression impossible, demandée par l'utilisateur '{UserName}'", id, User.Identity?.Name);
+                return NotFound($"BidList {id} introuvable");
             }
 
-            _logger.LogInformation("BidList {BidListId} supprimée par l'utilisateur {UserName}", id, User.Identity?.Name);
+            _logger.LogInformation("BidList {BidListId} supprimée par l'utilisateur '{UserName}'", id, User.Identity?.Name);
             return Ok();
         }
 
@@ -73,7 +73,7 @@ namespace P7CreateRestApi.Controllers
         public async Task<IActionResult> GetAllBids()
         {
             List<BidListResponse> bidListResponses = await _bidListService.GetAllAsync();
-            _logger.LogInformation("Liste récupérée par l'utilisateur '{UserName}' : {count} BidList(s)", User.Identity?.Name, bidListResponses.Count());
+            _logger.LogInformation("Liste récupérée par l'utilisateur '{UserName}' : {Count} BidList(s)", User.Identity?.Name, bidListResponses.Count);
             return Ok(bidListResponses);            
         }
     }

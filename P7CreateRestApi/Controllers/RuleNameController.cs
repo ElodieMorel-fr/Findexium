@@ -35,7 +35,7 @@ namespace P7CreateRestApi.Controllers
             if (ruleName == null)
             {
                 _logger.LogWarning("RuleName {RuleNameId} introuvable, récupération impossible, demandé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
-                return NotFound();
+                return NotFound($"RuleName {id} introuvable");
             }
 
             _logger.LogInformation("RuleName {RuleNameId} récupéré par l'utilisateur '{UserName}'", ruleName.Id, User.Identity?.Name);
@@ -50,7 +50,7 @@ namespace P7CreateRestApi.Controllers
             if (ruleName == null)
             {
                 _logger.LogWarning("RuleName {RuleNameId} introuvable, modification impossible, demandé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
-                return NotFound();
+                return NotFound($"RuleName {id} introuvable");
             }
 
             _logger.LogInformation("RuleName {RuleNameId} modifié par l'utilisateur '{UserName}'", ruleName.Id, User.Identity?.Name);
@@ -64,7 +64,7 @@ namespace P7CreateRestApi.Controllers
             if (!await _ruleNameService.DeleteAsync(id))
             {
                 _logger.LogWarning("RuleName {RuleNameId} introuvable, suppression impossible, demandé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
-                return NotFound();
+                return NotFound($"RuleName {id} introuvable");
             }
 
             _logger.LogInformation("RuleName {RuleNameId} supprimé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
@@ -75,7 +75,7 @@ namespace P7CreateRestApi.Controllers
         public async Task<IActionResult> GetAllRuleNames()
         {
             List<RuleNameResponse> ruleNameResponses = await _ruleNameService.GetAllAsync();
-            _logger.LogInformation("Liste récupérée par l'utilisateur '{UserName}' : {count} RuleName(s)", User.Identity?.Name, ruleNameResponses.Count());
+            _logger.LogInformation("Liste récupérée par l'utilisateur '{UserName}' : {Count} RuleName(s)", User.Identity?.Name, ruleNameResponses.Count);
             return Ok(ruleNameResponses);
         }
     }
