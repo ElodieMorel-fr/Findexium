@@ -11,5 +11,7 @@ namespace P7CreateRestApi.Repositories
         Task UpdateAsync(Trade trade);
 
         Task DeleteAsync(Trade trade);
+
+        Task<List<Trade>> GetAllAsync();
     }
 }

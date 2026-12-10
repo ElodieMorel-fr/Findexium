@@ -1,4 +1,5 @@
-﻿using P7CreateRestApi.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using P7CreateRestApi.Data;
 using P7CreateRestApi.Domain;
 
 namespace P7CreateRestApi.Repositories
@@ -35,6 +36,11 @@ namespace P7CreateRestApi.Repositories
         {
             _dbContext.Ratings.Remove(rating);
             await _dbContext.SaveChangesAsync();
+        }
+
+        public async Task<List<Rating>> GetAllAsync()
+        {
+            return await _dbContext.Ratings.AsNoTracking().ToListAsync();
         }
     }
 }

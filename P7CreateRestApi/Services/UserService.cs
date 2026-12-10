@@ -70,6 +70,16 @@ namespace P7CreateRestApi.Services
 
         }
 
+        public async Task<List<UserResponse>> GetAllAsync()
+        {
+            var response = new List<UserResponse>();            
+            foreach (var user in await _userManager.Users.ToListAsync())
+            {
+                response.Add(await MapToResponseAsync(user));
+            }
+            return response;
+        }
+
         private static User MapToEntity(UserRequest userRequest, User? user = null)
         {
             if (user == null)

@@ -1,4 +1,5 @@
-﻿using P7CreateRestApi.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using P7CreateRestApi.Data;
 using P7CreateRestApi.Domain;
 
 namespace P7CreateRestApi.Repositories
@@ -37,6 +38,11 @@ namespace P7CreateRestApi.Repositories
             _dbContext.BidLists.Remove(bidList);
             await _dbContext.SaveChangesAsync();
                 
+        }
+
+        public async Task<List<BidList>> GetAllAsync() 
+        {            
+            return await _dbContext.BidLists.AsNoTracking().ToListAsync();
         }
     }
 }

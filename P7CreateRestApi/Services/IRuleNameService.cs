@@ -11,5 +11,7 @@ namespace P7CreateRestApi.Services
         Task<RuleNameResponse?> UpdateAsync(int id, RuleNameRequest ruleNameRequest);
 
         Task<bool> DeleteAsync(int id);
+
+        Task<List<RuleNameResponse>> GetAllAsync();
     }
 }

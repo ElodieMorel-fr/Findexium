@@ -11,5 +11,7 @@ namespace P7CreateRestApi.Repositories
         Task UpdateAsync(RuleName ruleName);
 
         Task DeleteAsync(RuleName ruleName);
+
+        Task<List<RuleName>> GetAllAsync();
     }
 }

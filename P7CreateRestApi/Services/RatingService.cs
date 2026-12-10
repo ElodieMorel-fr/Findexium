@@ -53,6 +53,16 @@ namespace P7CreateRestApi.Services
 
         }
 
+        public async Task<List<RatingResponse>> GetAllAsync()
+        {
+            var response = new List<RatingResponse>();
+            foreach (var rating in await _ratingRepository.GetAllAsync())
+            {
+                response.Add(MapToResponse(rating));
+            }
+            return response;
+        }
+
         private static Rating MapToEntity(RatingRequest ratingRequest, Rating? rating = null)
         {
             if (rating == null)

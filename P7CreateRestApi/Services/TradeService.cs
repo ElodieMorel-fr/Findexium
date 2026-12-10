@@ -58,6 +58,16 @@ namespace P7CreateRestApi.Services
 
         }
 
+        public async Task<List<TradeResponse>> GetAllAsync()
+        {
+            var response = new List<TradeResponse>();
+            foreach (var trade in await _tradeRepository.GetAllAsync())
+            {
+                response.Add(MapToResponse(trade));
+            }
+            return response;
+        }
+
         private static Trade MapToEntity(TradeRequest tradeRequest, Trade? trade = null)
         {
             if (trade == null)

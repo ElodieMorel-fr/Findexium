@@ -52,6 +52,16 @@ namespace P7CreateRestApi.Services
 
         }
 
+        public async Task<List<RuleNameResponse>> GetAllAsync()
+        {
+            var response = new List<RuleNameResponse>();
+            foreach (var ruleName in await _ruleNameRepository.GetAllAsync())
+            {
+                response.Add(MapToResponse(ruleName));
+            }
+            return response;
+        }
+
         private static RuleName MapToEntity(RuleNameRequest ruleNameRequest, RuleName? ruleName = null)
         {
             if (ruleName == null)

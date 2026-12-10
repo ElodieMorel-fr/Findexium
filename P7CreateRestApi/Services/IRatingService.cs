@@ -11,5 +11,7 @@ namespace P7CreateRestApi.Services
         Task<RatingResponse?> UpdateAsync(int id, RatingRequest ratingRequest);
 
         Task<bool> DeleteAsync(int id);
+
+        Task<List<RatingResponse>> GetAllAsync();
     }
 }

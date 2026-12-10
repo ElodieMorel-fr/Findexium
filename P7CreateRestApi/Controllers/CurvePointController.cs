@@ -20,10 +20,10 @@ namespace P7CreateRestApi.Controllers
         }
        
         [HttpPost]        
-        public async Task<IActionResult> AddCurvePoint([FromBody]CurvePointRequest curvePointRequest)
+        public async Task<IActionResult> AddCurvePoint([FromBody] CurvePointRequest curvePointRequest)
         {
             CurvePointResponse newCurvePoint = await _curvePointService.CreateAsync(curvePointRequest);
-            _logger.LogInformation("CurvePoint {CurvePointId} ajouté par l'utilisateur {UserName}", newCurvePoint.Id, User.Identity?.Name);
+            _logger.LogInformation("CurvePoint {CurvePointId} ajouté par l'utilisateur '{UserName}'", newCurvePoint.Id, User.Identity?.Name);
             return Ok(newCurvePoint);
         }
 
@@ -34,27 +34,26 @@ namespace P7CreateRestApi.Controllers
             CurvePointResponse? curvePoint = await _curvePointService.FindByIdAsync(id);
             if (curvePoint == null)
             {
-                _logger.LogWarning("CurvePoint {CurvePointId} introuvable, récupération impossible, demandé par l'utilisateur {UserName}", id, User.Identity?.Name);
-                return NotFound();
+                _logger.LogWarning("CurvePoint {CurvePointId} introuvable, récupération impossible, demandé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
+                return NotFound($"CurvePoint {id} introuvable");
             }
 
-            _logger.LogInformation("CurvePoint {CurvePointId} récupéré par {UserName}", curvePoint.Id, User.Identity?.Name);
+            _logger.LogInformation("CurvePoint {CurvePointId} récupéré par l'utilisateur '{UserName}'", curvePoint.Id, User.Identity?.Name);
             return Ok(curvePoint);
         }
 
         [HttpPut]
         [Route("{id}")]
         public async Task<IActionResult> UpdateCurvePoint(int id, [FromBody] CurvePointRequest curvePointRequest)
-        {
-            // TODO: check required fields, if valid call service to update Curve and return Curve list
+        {            
             CurvePointResponse? curvePoint = await _curvePointService.UpdateAsync(id, curvePointRequest);
             if (curvePoint == null)
             {
-                _logger.LogWarning("CurvePoint {CurvePointId} introuvable, modification impossible, demandé par l'utilisateur {UserName}", id, User.Identity?.Name);
-                return NotFound();
+                _logger.LogWarning("CurvePoint {CurvePointId} introuvable, modification impossible, demandé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
+                return NotFound($"CurvePoint {id} introuvable");
             }
 
-            _logger.LogInformation("CurvePoint {CurvePointId} modifié par l'utilisateur {UserName}", curvePoint.Id, User.Identity?.Name);
+            _logger.LogInformation("CurvePoint {CurvePointId} modifié par l'utilisateur '{UserName}'", curvePoint.Id, User.Identity?.Name);
             return Ok(curvePoint);
         }
 
@@ -64,12 +63,20 @@ namespace P7CreateRestApi.Controllers
         {
             if (!await _curvePointService.DeleteAsync(id))
             {
-                _logger.LogWarning("CurvePoint {CurvePointId} introuvable, suppression impossible, demandé par l'utilisateur {UserName}", id, User.Identity?.Name);
-                return NotFound();
+                _logger.LogWarning("CurvePoint {CurvePointId} introuvable, suppression impossible, demandé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
+                return NotFound($"CurvePoint {id} introuvable");
             }
 
-            _logger.LogInformation("CurvePoint {CurvePointId} supprimé par l'utilisateur {UserName}", id, User.Identity?.Name);
+            _logger.LogInformation("CurvePoint {CurvePointId} supprimé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
             return Ok();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllCurvePoints()
+        {
+            List<CurvePointResponse> curvePointResponses = await _curvePointService.GetAllAsync();
+            _logger.LogInformation("Liste récupérée par l'utilisateur '{UserName}' : {Count} CurvePoint(s)", User.Identity?.Name, curvePointResponses.Count);
+            return Ok(curvePointResponses);
         }
     }
 }
