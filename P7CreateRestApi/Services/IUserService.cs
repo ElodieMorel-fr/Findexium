@@ -11,5 +11,7 @@ namespace P7CreateRestApi.Services
         Task<UserResponse?> UpdateAsync(int id, UserRequest userRequest);
 
         Task<bool> DeleteAsync(int id);
+
+        Task<List<UserResponse>> GetAllAsync();
     }
 }

@@ -28,12 +28,12 @@ namespace P7CreateRestApi.Controllers
             try
             {
                 UserResponse newUser = await _userService.CreateAsync(userRequest);
-                _logger.LogInformation("User {UserId} ajouté par l'utilisateur {UserName}", newUser.Id, User.Identity?.Name);
+                _logger.LogInformation("User {UserId} ajouté par l'utilisateur '{UserName}'", newUser.Id, User.Identity?.Name);
                 return Ok(newUser);
             }
             catch (BusinessException ex)
             {
-                _logger.LogWarning("{UserName} n'a pu créer un User : {Error}", User.Identity?.Name, ex.Message);
+                _logger.LogWarning("'{UserName}' n'a pu créer un User : {Error}", User.Identity?.Name, ex.Message);
                 return BadRequest(ex.Message);
             }            
         }
@@ -45,11 +45,11 @@ namespace P7CreateRestApi.Controllers
             UserResponse? user = await _userService.FindByIdAsync(id);
             if (user == null)
             {
-                _logger.LogWarning("User {UserId} introuvable, récupération impossible, demandé par l'utilisateur {UserName}", id, User.Identity?.Name);
+                _logger.LogWarning("User {UserId} introuvable, récupération impossible, demandé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
                 return NotFound("Invalid user Id:" + id);
             }
 
-            _logger.LogInformation("User {UserId} récupéré par {UserName}", user.Id, User.Identity?.Name);
+            _logger.LogInformation("User {UserId} récupéré par l'utilisateur '{UserName}'", user.Id, User.Identity?.Name);
             return Ok(user);
         }
 
@@ -62,16 +62,16 @@ namespace P7CreateRestApi.Controllers
                 UserResponse? user = await _userService.UpdateAsync(id, userRequest);
                 if (user == null)
                 {
-                    _logger.LogWarning("User {UserId} introuvable, modification impossible, demandé par l'utilisateur {UserName}", id, User.Identity?.Name);
+                    _logger.LogWarning("User {UserId} introuvable, modification impossible, demandé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
                     return NotFound();
                 }
 
-                _logger.LogInformation("User {UserId} modifié par l'utilisateur {UserName}", user.Id, User.Identity?.Name);
+                _logger.LogInformation("User {UserId} modifié par l'utilisateur '{UserName}'", user.Id, User.Identity?.Name);
                 return Ok(user);
             }
             catch (BusinessException ex)
             {
-                _logger.LogWarning("{UserName} n'a pu modifier le User {UserId}: {Error}", User.Identity?.Name, id, ex.Message);
+                _logger.LogWarning("'{UserName}' n'a pu modifier le User {UserId}: {Error}", User.Identity?.Name, id, ex.Message);
                 return BadRequest(ex.Message);
             }
         }
@@ -82,14 +82,22 @@ namespace P7CreateRestApi.Controllers
         {
             if (!await _userService.DeleteAsync(id))
             {
-                _logger.LogWarning("User {UserId} introuvable, suppression impossible, demandé par l'utilisateur {UserName}", id, User.Identity?.Name);
+                _logger.LogWarning("User {UserId} introuvable, suppression impossible, demandé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
                 return NotFound("Invalid user Id:" + id);
             }
 
-            _logger.LogInformation("User {UserId} supprimé par l'utilisateur {UserName}", id, User.Identity?.Name);
+            _logger.LogInformation("User {UserId} supprimé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
             return Ok();
 
         }
-        
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllUsers()
+        {
+            List<UserResponse> userResponses = await _userService.GetAllAsync();
+            _logger.LogInformation("Liste récupérée par l'utilisateur '{UserName}' : {count} User(s)", User.Identity?.Name, userResponses.Count());
+            return Ok(userResponses);
+        }
+
     }
 }
