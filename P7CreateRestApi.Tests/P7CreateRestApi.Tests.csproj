@@ -22,4 +22,8 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\P7CreateRestApi\P7CreateRestApi.csproj" />
+  </ItemGroup>
+
 </Project>
