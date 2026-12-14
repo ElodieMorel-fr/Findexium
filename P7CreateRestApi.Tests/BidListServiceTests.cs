@@ -34,7 +34,8 @@ namespace P7CreateRestApi.Tests
             bidListRepo.Verify(repo => repo.AddAsync(It.Is<BidList>(b => b.Account == bidListRequest.Account 
                                                         && b.BidType == bidListRequest.BidType
                                                         && b.BidQuantity == bidListRequest.BidQuantity
-                                                        && b.CreationName == currentUserName)), Times.Once);
+                                                        && b.CreationName == currentUserName
+                                                        && b.CreationDate != null)), Times.Once);
         }
 
         [Fact]
@@ -100,6 +101,7 @@ namespace P7CreateRestApi.Tests
             BidListResponse? response = await service.UpdateAsync(existingBidList.BidListId, bidListRequest);
 
             //Assert
+            Assert.NotNull(response);
             Assert.Equal(bidListRequest.Account, response!.Account);
             Assert.Equal(bidListRequest.BidType, response.BidType);
             Assert.Equal(bidListRequest.BidQuantity, response.BidQuantity);
@@ -107,15 +109,19 @@ namespace P7CreateRestApi.Tests
             Assert.Equal(new DateTime(2026, 12, 8), response.CreationDate);
             Assert.Equal(currentUserName, response.RevisionName);
             Assert.NotNull(response.RevisionDate);
-            Assert.InRange(response.RevisionDate!.Value, beforeAct, DateTime.Now);
-            bidListRepo.Verify(repo => repo.UpdateAsync(It.Is<BidList>(b => b==existingBidList)), Times.Once);
+            Assert.InRange(response.RevisionDate!.Value, beforeAct, DateTime.Now);            
+            bidListRepo.Verify(repo => repo.UpdateAsync(It.Is<BidList>(b => b.BidListId == existingBidList.BidListId
+                                            && b.Account == bidListRequest.Account
+                                            && b.BidType == bidListRequest.BidType
+                                            && b.BidQuantity == bidListRequest.BidQuantity
+                                            && b.RevisionName == currentUserName
+                                            && b.RevisionDate != null)), Times.Once);
         }
 
         [Fact]
         public async Task UpdateAsync_ReturnNull_WhenIdDoesNotExist()
         {
-            //Arrange                        
-            BidList bidListToUpdate = GetBidList();
+            //Arrange                                    
             BidListRequest bidListRequest = new BidListRequest { Account = "CompteTest", BidType = "TypeTest", BidQuantity = 2 };
             var bidListRepo = new Mock<IBidListRepository>();
             bidListRepo.Setup(r => r.FindByIdAsync(1)).ReturnsAsync((BidList?) null);
@@ -188,8 +194,9 @@ namespace P7CreateRestApi.Tests
         public async Task GetAllAsync_ReturnList_WhenBidListExists()
         {
             //Arrange
+            BidList existingBidList = GetBidList();
             var bidListRepo = new Mock<IBidListRepository>();
-            bidListRepo.Setup(r => r.GetAllAsync()).ReturnsAsync(new List<BidList>() { GetBidList()});
+            bidListRepo.Setup(r => r.GetAllAsync()).ReturnsAsync(new List<BidList>() { existingBidList });
             var currentUserService = new Mock<ICurrentUserService>();
             var service = new BidListService(bidListRepo.Object, currentUserService.Object);
 
@@ -199,8 +206,8 @@ namespace P7CreateRestApi.Tests
             //Assert
             Assert.NotNull(response);            
             Assert.Single(response);
-            Assert.Equal(1, response[0].BidListId);
-            Assert.Equal("Account1", response[0].Account);
+            Assert.Equal(existingBidList.BidListId, response[0].BidListId);
+            Assert.Equal(existingBidList.Account, response[0].Account);
             bidListRepo.Verify(repo => repo.GetAllAsync(), Times.Once);
         }
 
