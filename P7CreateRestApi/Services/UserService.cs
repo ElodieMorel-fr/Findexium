@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using P7CreateRestApi.Data;
 using P7CreateRestApi.Domain;
 using P7CreateRestApi.Exceptions;
 using P7CreateRestApi.Models;
@@ -10,20 +9,20 @@ namespace P7CreateRestApi.Services
     public class UserService : IUserService
     {   
         private readonly UserManager<User> _userManager;
-        private readonly RoleManager<IdentityRole<int>> _roleManager;
-        private readonly LocalDbContext _dbContext;
-        public UserService(UserManager<User> userManager, RoleManager<IdentityRole<int>> roleManager, LocalDbContext dbContext)
+        private readonly RoleManager<IdentityRole<int>> _roleManager;        
+        private readonly ITransactionManager _transactionManager;
+        public UserService(UserManager<User> userManager, RoleManager<IdentityRole<int>> roleManager, ITransactionManager transactionManager)
         {     
             _userManager = userManager;
             _roleManager = roleManager;
-            _dbContext = dbContext;
+            _transactionManager = transactionManager;            
         }
 
         public async Task<UserResponse> CreateAsync(UserRequest userRequest)
         {  
             User user = MapToEntity(userRequest);
 
-            await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            await using var transaction = await _transactionManager.BeginTransactionAsync();
             ThrowIfIdentityFailed(await _userManager.CreateAsync(user, userRequest.Password));           
             await SetOrChangeUserRoleAsync(user, userRequest.Role);
             await transaction.CommitAsync();
@@ -45,7 +44,7 @@ namespace P7CreateRestApi.Services
                 return null;
             MapToEntity(userRequest, existingUser);
 
-            await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            await using var transaction = await _transactionManager.BeginTransactionAsync();
             ThrowIfIdentityFailed(await _userManager.UpdateAsync(existingUser));            
             await SetOrChangeUserRoleAsync(existingUser, userRequest.Role);
             if(!string.IsNullOrWhiteSpace(userRequest.Password))
