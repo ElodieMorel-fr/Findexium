@@ -54,7 +54,36 @@ namespace P7CreateRestApi.Tests
             //Assert
             Assert.NotNull(exceptionResult);
             Assert.Equal("Une Erreur Identity", exceptionResult!.Message);
+            _userManager.Verify(u => u.CreateAsync(It.IsAny<User>(), It.IsAny<string>()), Times.Once);
             _roleManager.Verify(r => r.RoleExistsAsync(It.IsAny<string>()), Times.Never);
+            _transaction.Verify(t => t.CommitAsync(It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task CreateAsync_ThrowBusinessException_WhenRoleDoesNotExist()
+        {
+            //Arrange
+            UserRequest userRequest = new UserRequest { UserName = "ValidUser", Password = "Password", FullName = "Données utilisateur correctes", Role = "InvalidRole" };            
+            _userManager.Setup(u => u.CreateAsync(It.IsAny<User>(), userRequest.Password)).ReturnsAsync(IdentityResult.Success);            
+            _roleManager.Setup(r => r.RoleExistsAsync(It.IsAny<string>())).ReturnsAsync(false);
+            var service = new UserService(_userManager.Object, _roleManager.Object, _transactionManager.Object);
+            BusinessException? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.CreateAsync(userRequest);
+            }
+            catch (BusinessException ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            Assert.Equal($"Le rôle '{userRequest.Role}' n'existe pas en base!", exceptionResult!.Message);
+            _userManager.Verify(u => u.CreateAsync(It.IsAny<User>(), It.IsAny<string>()), Times.Once);
+            _roleManager.Verify(r => r.RoleExistsAsync(It.IsAny<string>()), Times.Once);
             _transaction.Verify(t => t.CommitAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
 
@@ -123,6 +152,25 @@ namespace P7CreateRestApi.Tests
         }
 
         [Fact]
+        public async Task FindByIdAsync_ReturnUserWithEmptyRole_WhenUserHasNoRole()
+        {
+            //Arrange
+            int idToFind = 10;
+            User foundUser = GetUser(idToFind);
+            _userManager.Setup(u => u.FindByIdAsync(idToFind.ToString())).ReturnsAsync(foundUser);
+            _userManager.Setup(u => u.GetRolesAsync(foundUser)).ReturnsAsync(new List<string>());
+            var service = new UserService(_userManager.Object, _roleManager.Object, _transactionManager.Object);
+
+            //Act
+            var response = await service.FindByIdAsync(idToFind);
+
+            //Assert
+            Assert.NotNull(response);
+            Assert.Equal(idToFind, response!.Id);
+            Assert.Equal(string.Empty, response.Role);
+        }
+
+        [Fact]
         public async Task UpdateAsync_ReturnNull_WhenIdDoesNotExist()
         {
             //Arrange
@@ -171,12 +219,12 @@ namespace P7CreateRestApi.Tests
         }
 
         [Fact]
-        public async Task UpdateAsync_ReturnUser_WhenIdentitySuccess()
+        public async Task UpdateAsync_ReturnUser_WhenIdentitySuccessAndOtherRole()
         {
             //Arrange
             int idToUpdate = 10;
             User foundUser = GetUser(idToUpdate);
-            UserRequest userRequest = new UserRequest { UserName = foundUser.UserName, Password = "OtherPassword", FullName = foundUser.FullName, Role = "OtherRole"};            
+            UserRequest userRequest = new UserRequest { UserName = "OtherName", Password = "OtherPassword", FullName = "OtherFullName", Role = "OtherRole"};            
             _userManager.Setup(u => u.FindByIdAsync(idToUpdate.ToString())).ReturnsAsync(foundUser);
             _roleManager.Setup(r => r.RoleExistsAsync(It.IsAny<string>())).ReturnsAsync(true);
             _userManager.SetupSequence(u => u.GetRolesAsync(It.IsAny<User>())).ReturnsAsync(new List<string> {"Role"}) //First call returns role before modification
@@ -203,6 +251,37 @@ namespace P7CreateRestApi.Tests
             _userManager.Verify(u => u.AddToRoleAsync(foundUser, userRequest.Role), Times.Once);
             _userManager.Verify(u => u.RemovePasswordAsync(foundUser), Times.Once);
             _userManager.Verify(u => u.AddPasswordAsync(foundUser, userRequest.Password), Times.Once);
+            _transaction.Verify(t => t.CommitAsync(It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_ReturnUser_WhenIdentitySuccessAndSameRoleAndNoPasswordGiven()
+        {
+            //Arrange
+            int idToUpdate = 10;
+            string userRole = "SameRole";            
+            User foundUser = GetUser(idToUpdate);
+            UserRequest userRequest = new UserRequest { UserName = foundUser.UserName, FullName = foundUser.FullName, Role = userRole };
+            _userManager.Setup(u => u.FindByIdAsync(idToUpdate.ToString())).ReturnsAsync(foundUser);
+            _roleManager.Setup(r => r.RoleExistsAsync(It.IsAny<string>())).ReturnsAsync(true);
+            _userManager.Setup(u => u.GetRolesAsync(It.IsAny<User>())).ReturnsAsync(new List<string> { userRole });                                                                              
+            _userManager.Setup(u => u.UpdateAsync(It.IsAny<User>())).ReturnsAsync(IdentityResult.Success);
+            var service = new UserService(_userManager.Object, _roleManager.Object, _transactionManager.Object);
+
+            //Act
+            var response = await service.UpdateAsync(idToUpdate, userRequest);
+
+            //Assert
+            Assert.NotNull(response);
+            Assert.Equal(idToUpdate, response!.Id);
+            Assert.Equal(userRequest.UserName, response.UserName);
+            Assert.Equal(userRequest.FullName, response.FullName);
+            Assert.Equal(userRequest.Role, response.Role);
+            _userManager.Verify(u => u.UpdateAsync(foundUser), Times.Once);
+            _userManager.Verify(u => u.RemoveFromRolesAsync(foundUser, It.IsAny<List<string>>()), Times.Never);
+            _userManager.Verify(u => u.AddToRoleAsync(foundUser, userRequest.Role), Times.Never);
+            _userManager.Verify(u => u.RemovePasswordAsync(foundUser), Times.Never);
+            _userManager.Verify(u => u.AddPasswordAsync(foundUser, It.IsAny<string>()), Times.Never);
             _transaction.Verify(t => t.CommitAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
