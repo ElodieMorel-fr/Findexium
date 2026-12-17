@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore.Storage;
+using MockQueryable.Moq;
 using Moq;
 using P7CreateRestApi.Domain;
 using P7CreateRestApi.Exceptions;
@@ -238,15 +239,54 @@ namespace P7CreateRestApi.Tests
             //Assert
             Assert.False(response);
             _userManager.Verify(u => u.DeleteAsync(It.IsAny<User>()), Times.Never);           
-        }        
+        }
+
+        [Fact]
+        public async Task GetAllAsync_ReturnEmptyList_WhenNoUser()
+        {
+            //Arrange
+            var existingUsers = new List<User>();
+            _userManager.Setup(u => u.Users).Returns(existingUsers.BuildMock());       
+            var service = new UserService(_userManager.Object, _roleManager.Object, _transactionManager.Object);
+
+            //Act
+            var response = await service.GetAllAsync();
+
+            //Assert
+            Assert.NotNull(response);
+            Assert.Empty(response);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_ReturnList_WhenUserExists()
+        {
+            //Arrange
+            var existingUsers = new List<User>(new List<User> {GetUser(1), GetUser(2)});
+            _userManager.Setup(u => u.Users).Returns(existingUsers.BuildMock());
+            _userManager.SetupSequence(u => u.GetRolesAsync(It.IsAny<User>())).ReturnsAsync(new List<string> { "RoleUser1" })
+                                                                              .ReturnsAsync(new List<string> { "RoleUser2" });
+            var service = new UserService(_userManager.Object, _roleManager.Object, _transactionManager.Object);
+
+            //Act
+            var response = await service.GetAllAsync();
+
+            //Assert
+            Assert.NotNull(response);
+            Assert.NotEmpty(response);
+            Assert.Equal(2 , response.Count);
+            Assert.Equal(existingUsers[0].UserName, response[0].UserName);            
+            Assert.Equal("RoleUser1", response[0].Role);
+            Assert.Equal(existingUsers[1].UserName, response[1].UserName);
+            Assert.Equal("RoleUser2", response[1].Role);            
+        }
 
         private User GetUser(int id)
         {
             return new User
             {
                 Id = id,
-                UserName="User1",
-                FullName="Nom de l'utilisateur 1"               
+                UserName=$"User{id}",
+                FullName=$"Nom de l'utilisateur{id}"               
             };
         }        
 
