@@ -8,7 +8,7 @@ using P7CreateRestApi.Services;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 
-namespace P7CreateRestApi.Tests
+namespace P7CreateRestApi.Tests.Services
 {
     public class LoginServiceTests
     {   

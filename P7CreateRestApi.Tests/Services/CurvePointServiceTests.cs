@@ -9,7 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace P7CreateRestApi.Tests
+namespace P7CreateRestApi.Tests.Services
 {
     public class CurvePointServiceTests
     {

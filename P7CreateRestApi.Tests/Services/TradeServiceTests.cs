@@ -4,7 +4,7 @@ using P7CreateRestApi.Models;
 using P7CreateRestApi.Repositories;
 using P7CreateRestApi.Services;
 
-namespace P7CreateRestApi.Tests
+namespace P7CreateRestApi.Tests.Services
 {
     public class TradeServiceTests
     {
