@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using P7CreateRestApi.Models;
 using P7CreateRestApi.Services;
+using System.Security.Claims;
 
 namespace P7CreateRestApi.Controllers
 {
@@ -22,7 +23,7 @@ namespace P7CreateRestApi.Controllers
         public async Task<IActionResult> AddBid([FromBody] BidListRequest bidListRequest)
         {            
             BidListResponse newBid = await _bidListService.CreateAsync(bidListRequest);
-            _logger.LogInformation("BidList {BidListId} ajoutée par l'utilisateur '{UserName}'", newBid.BidListId, User.Identity?.Name);
+            _logger.LogInformation("BidList {BidListId} ajoutée par l'utilisateur {NameIdentifier}", newBid.BidListId, User.FindFirstValue(ClaimTypes.NameIdentifier));
             return Ok(newBid);
         }
 
@@ -33,11 +34,11 @@ namespace P7CreateRestApi.Controllers
             BidListResponse? bid = await _bidListService.FindByIdAsync(id);
             if (bid == null)
             {
-                _logger.LogWarning("BidList {BidListId} introuvable, récupération impossible, demandée par l'utilisateur '{UserName}'", id, User.Identity?.Name);
+                _logger.LogWarning("BidList {BidListId} introuvable, récupération impossible, demandée par l'utilisateur {NameIdentifier}", id, User.FindFirstValue(ClaimTypes.NameIdentifier));
                 return NotFound($"BidList {id} introuvable");
             }
            
-            _logger.LogInformation("BidList {BidListId} récupérée par l'utilisateur '{UserName}'", bid.BidListId, User.Identity?.Name);            
+            _logger.LogInformation("BidList {BidListId} récupérée par l'utilisateur {NameIdentifier}", bid.BidListId, User.FindFirstValue(ClaimTypes.NameIdentifier));            
             return Ok(bid);           
         }
 
@@ -48,10 +49,10 @@ namespace P7CreateRestApi.Controllers
             BidListResponse? bid = await _bidListService.UpdateAsync(id, bidListRequest);
             if (bid == null)
             {
-                _logger.LogWarning("BidList {BidListId} introuvable, modification impossible, demandée par l'utilisateur '{UserName}'", id, User.Identity?.Name);
+                _logger.LogWarning("BidList {BidListId} introuvable, modification impossible, demandée par l'utilisateur {NameIdentifier}", id, User.FindFirstValue(ClaimTypes.NameIdentifier));
                 return NotFound($"BidList {id} introuvable");
             }
-            _logger.LogInformation("BidList {BidListId} modifiée par l'utilisateur '{UserName}'", bid.BidListId, User.Identity?.Name);
+            _logger.LogInformation("BidList {BidListId} modifiée par l'utilisateur {NameIdentifier}", bid.BidListId, User.FindFirstValue(ClaimTypes.NameIdentifier));
             return Ok(bid);
         }
 
@@ -61,11 +62,11 @@ namespace P7CreateRestApi.Controllers
         {
             if(!await _bidListService.DeleteAsync(id))
             {
-                _logger.LogWarning("BidList {BidListId} introuvable, suppression impossible, demandée par l'utilisateur '{UserName}'", id, User.Identity?.Name);
+                _logger.LogWarning("BidList {BidListId} introuvable, suppression impossible, demandée par l'utilisateur {NameIdentifier}", id, User.FindFirstValue(ClaimTypes.NameIdentifier));
                 return NotFound($"BidList {id} introuvable");
             }
 
-            _logger.LogInformation("BidList {BidListId} supprimée par l'utilisateur '{UserName}'", id, User.Identity?.Name);
+            _logger.LogInformation("BidList {BidListId} supprimée par l'utilisateur {NameIdentifier}", id, User.FindFirstValue(ClaimTypes.NameIdentifier));
             return Ok();
         }
 
@@ -73,7 +74,7 @@ namespace P7CreateRestApi.Controllers
         public async Task<IActionResult> GetAllBids()
         {
             List<BidListResponse> bidListResponses = await _bidListService.GetAllAsync();
-            _logger.LogInformation("Liste récupérée par l'utilisateur '{UserName}' : {Count} BidList(s)", User.Identity?.Name, bidListResponses.Count);
+            _logger.LogInformation("Liste récupérée par l'utilisateur {NameIdentifier} : {Count} BidList(s)", User.FindFirstValue(ClaimTypes.NameIdentifier), bidListResponses.Count);
             return Ok(bidListResponses);            
         }
     }
