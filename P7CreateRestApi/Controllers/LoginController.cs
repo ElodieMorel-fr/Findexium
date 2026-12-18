@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using P7CreateRestApi.Models;
 using P7CreateRestApi.Services;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace P7CreateRestApi.Controllers
 {
@@ -29,7 +31,8 @@ namespace P7CreateRestApi.Controllers
                 return Unauthorized(error);
             }
 
-            _logger.LogInformation("Authentification de l'utilisateur '{UserName}' réussie", loginModel.UserName);
+            var jwt = new JwtSecurityTokenHandler().ReadJwtToken(token);            
+            _logger.LogInformation("Authentification de l'utilisateur {NameIdentifier} réussie", jwt.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value);
             return Ok(new { token });
         }            
     }

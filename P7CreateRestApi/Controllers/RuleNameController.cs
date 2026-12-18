@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using P7CreateRestApi.Models;
 using P7CreateRestApi.Services;
+using System.Security.Claims;
 
 namespace P7CreateRestApi.Controllers
 {
@@ -23,7 +24,7 @@ namespace P7CreateRestApi.Controllers
         public async Task<IActionResult> AddRuleName([FromBody] RuleNameRequest ruleNameRequest)
         {
             RuleNameResponse newRuleName = await _ruleNameService.CreateAsync(ruleNameRequest);
-            _logger.LogInformation("RuleName {RuleNameId} ajouté par l'utilisateur '{UserName}'", newRuleName.Id, User.Identity?.Name);
+            _logger.LogInformation("RuleName {RuleNameId} ajouté par l'utilisateur {NameIdentifier}", newRuleName.Id, User.FindFirstValue(ClaimTypes.NameIdentifier));
             return Ok(newRuleName);
         }
 
@@ -34,11 +35,11 @@ namespace P7CreateRestApi.Controllers
             RuleNameResponse? ruleName = await _ruleNameService.FindByIdAsync(id);
             if (ruleName == null)
             {
-                _logger.LogWarning("RuleName {RuleNameId} introuvable, récupération impossible, demandé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
+                _logger.LogWarning("RuleName {RuleNameId} introuvable, récupération impossible, demandé par l'utilisateur {NameIdentifier}", id, User.FindFirstValue(ClaimTypes.NameIdentifier));
                 return NotFound($"RuleName {id} introuvable");
             }
 
-            _logger.LogInformation("RuleName {RuleNameId} récupéré par l'utilisateur '{UserName}'", ruleName.Id, User.Identity?.Name);
+            _logger.LogInformation("RuleName {RuleNameId} récupéré par l'utilisateur {NameIdentifier}", ruleName.Id, User.FindFirstValue(ClaimTypes.NameIdentifier));
             return Ok(ruleName);
         }
 
@@ -49,11 +50,11 @@ namespace P7CreateRestApi.Controllers
             RuleNameResponse? ruleName = await _ruleNameService.UpdateAsync(id, ruleNameRequest);
             if (ruleName == null)
             {
-                _logger.LogWarning("RuleName {RuleNameId} introuvable, modification impossible, demandé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
+                _logger.LogWarning("RuleName {RuleNameId} introuvable, modification impossible, demandé par l'utilisateur {NameIdentifier}", id, User.FindFirstValue(ClaimTypes.NameIdentifier));
                 return NotFound($"RuleName {id} introuvable");
             }
 
-            _logger.LogInformation("RuleName {RuleNameId} modifié par l'utilisateur '{UserName}'", ruleName.Id, User.Identity?.Name);
+            _logger.LogInformation("RuleName {RuleNameId} modifié par l'utilisateur {NameIdentifier}", ruleName.Id, User.FindFirstValue(ClaimTypes.NameIdentifier));
             return Ok(ruleName);
         }
 
@@ -63,11 +64,11 @@ namespace P7CreateRestApi.Controllers
         {
             if (!await _ruleNameService.DeleteAsync(id))
             {
-                _logger.LogWarning("RuleName {RuleNameId} introuvable, suppression impossible, demandé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
+                _logger.LogWarning("RuleName {RuleNameId} introuvable, suppression impossible, demandé par l'utilisateur {NameIdentifier}", id, User.FindFirstValue(ClaimTypes.NameIdentifier));
                 return NotFound($"RuleName {id} introuvable");
             }
 
-            _logger.LogInformation("RuleName {RuleNameId} supprimé par l'utilisateur '{UserName}'", id, User.Identity?.Name);
+            _logger.LogInformation("RuleName {RuleNameId} supprimé par l'utilisateur {NameIdentifier}", id, User.FindFirstValue(ClaimTypes.NameIdentifier));
             return Ok();
         }
 
@@ -75,7 +76,7 @@ namespace P7CreateRestApi.Controllers
         public async Task<IActionResult> GetAllRuleNames()
         {
             List<RuleNameResponse> ruleNameResponses = await _ruleNameService.GetAllAsync();
-            _logger.LogInformation("Liste récupérée par l'utilisateur '{UserName}' : {Count} RuleName(s)", User.Identity?.Name, ruleNameResponses.Count);
+            _logger.LogInformation("Liste récupérée par l'utilisateur {NameIdentifier} : {Count} RuleName(s)", User.FindFirstValue(ClaimTypes.NameIdentifier), ruleNameResponses.Count);
             return Ok(ruleNameResponses);
         }
     }

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using P7CreateRestApi.Models;
 using P7CreateRestApi.Services;
+using System.Security.Claims;
 
 namespace P7CreateRestApi.Controllers
 {
@@ -23,7 +24,7 @@ namespace P7CreateRestApi.Controllers
         public async Task<IActionResult> AddTrade([FromBody] TradeRequest tradeRequest)
         {
             TradeResponse newTrade = await _tradeService.CreateAsync(tradeRequest);
-            _logger.LogInformation("Trade {TradeId} ajoutée par l'utilisateur '{UserName}'", newTrade.TradeId, User.Identity?.Name);
+            _logger.LogInformation("Trade {TradeId} ajoutée par l'utilisateur {NameIdentifier}", newTrade.TradeId, User.FindFirstValue(ClaimTypes.NameIdentifier));
             return Ok(newTrade);
         }
 
@@ -34,11 +35,11 @@ namespace P7CreateRestApi.Controllers
             TradeResponse? trade = await _tradeService.FindByIdAsync(id);
             if (trade == null)
             {
-                _logger.LogWarning("Trade {TradeId} introuvable, récupération impossible, demandée par l'utilisateur '{UserName}'", id, User.Identity?.Name);
+                _logger.LogWarning("Trade {TradeId} introuvable, récupération impossible, demandée par l'utilisateur {NameIdentifier}", id, User.FindFirstValue(ClaimTypes.NameIdentifier));
                 return NotFound($"Trade {id} introuvable");
             }
 
-            _logger.LogInformation("Trade {TradeId} récupérée par l'utilisateur '{UserName}'", trade.TradeId, User.Identity?.Name);
+            _logger.LogInformation("Trade {TradeId} récupérée par l'utilisateur {NameIdentifier}", trade.TradeId, User.FindFirstValue(ClaimTypes.NameIdentifier));
             return Ok(trade);
         }
 
@@ -49,11 +50,11 @@ namespace P7CreateRestApi.Controllers
             TradeResponse? trade = await _tradeService.UpdateAsync(id, tradeRequest);
             if (trade == null)
             {
-                _logger.LogWarning("Trade {TradeId} introuvable, modification impossible, demandée par l'utilisateur '{UserName}'", id, User.Identity?.Name);
+                _logger.LogWarning("Trade {TradeId} introuvable, modification impossible, demandée par l'utilisateur {NameIdentifier}", id, User.FindFirstValue(ClaimTypes.NameIdentifier));
                 return NotFound($"Trade {id} introuvable");
             }
 
-            _logger.LogInformation("Trade {TradeId} modifiée par l'utilisateur '{UserName}'", trade.TradeId, User.Identity?.Name);
+            _logger.LogInformation("Trade {TradeId} modifiée par l'utilisateur {NameIdentifier}", trade.TradeId, User.FindFirstValue(ClaimTypes.NameIdentifier));
             return Ok(trade);
         }
 
@@ -63,11 +64,11 @@ namespace P7CreateRestApi.Controllers
         {
             if (!await _tradeService.DeleteAsync(id))
             {
-                _logger.LogWarning("Trade {TradeId} introuvable, suppression impossible, demandée par l'utilisateur '{UserName}'", id, User.Identity?.Name);
+                _logger.LogWarning("Trade {TradeId} introuvable, suppression impossible, demandée par l'utilisateur {NameIdentifier}", id, User.FindFirstValue(ClaimTypes.NameIdentifier));
                 return NotFound($"Trade {id} introuvable");
             }
 
-            _logger.LogInformation("Trade {TradeId} supprimée par l'utilisateur '{UserName}'", id, User.Identity?.Name);
+            _logger.LogInformation("Trade {TradeId} supprimée par l'utilisateur {NameIdentifier}", id, User.FindFirstValue(ClaimTypes.NameIdentifier));
             return Ok();
         }
 
@@ -75,7 +76,7 @@ namespace P7CreateRestApi.Controllers
         public async Task<IActionResult> GetAllTrades()
         {
             List<TradeResponse> tradeResponses = await _tradeService.GetAllAsync();
-            _logger.LogInformation("Liste récupérée par l'utilisateur '{UserName}' : {Count} Trade(s)", User.Identity?.Name, tradeResponses.Count);
+            _logger.LogInformation("Liste récupérée par l'utilisateur {NameIdentifier} : {Count} Trade(s)", User.FindFirstValue(ClaimTypes.NameIdentifier), tradeResponses.Count);
             return Ok(tradeResponses);
         }
     }
