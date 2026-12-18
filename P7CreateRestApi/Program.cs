@@ -94,6 +94,7 @@ builder.Services.AddScoped<ILoginService, LoginService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.Configure<JwtOptions>(configuration.GetSection("JWT"));
+builder.Services.AddScoped<ITransactionManager, TransactionManager>();
 
 var app = builder.Build();
 
