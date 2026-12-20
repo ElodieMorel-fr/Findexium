@@ -24,7 +24,7 @@ In the **P7CreateRestApi** project, update the connection string in the `appsett
 ```json
   "ConnectionStrings": {
     "DefaultConnection": "Server=.;Database=YOUR_DATABASE_NAME;Trusted_Connection=True;MultipleActiveResultSets=false"
-  },
+  }
 ```
 If you use **MSSQL Express**, you most likely need `Server=.\\SQLEXPRESS`:
 
