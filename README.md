@@ -91,3 +91,7 @@ Run the unit tests from the solution directory :
 ```bash
 dotnet test
 ```
+
+## Developer
+Elodie MOREL  
+Project 7 of the OpenClassrooms path **Back-end developer: .NET**
