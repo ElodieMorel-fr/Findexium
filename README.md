@@ -1,39 +1,97 @@
-# DotNetEnglishP7
-Student repo for Project 7 of the Back-end developer: .NET path
+# P7CreateRestApi
+This repository contains a RESTful API built with **ASP.NET Core** for managing financial data and users.
+The API is secured using **JWT authentication** and **role-based authorization** with **Microsoft Identity**.
 
-The project requires the creation of a database using the Entity Framework Code-First approach. 
+## Features
+- Database created using Entity Framework Core with **Code-First approach**
+- CRUD endpoints for each entity : BidList, CurvePoint, Rating, RuleName, Trade and User
+- JWT authentication via the login endpoint
+- Authorization : all routes need a valid JWT token and user management routes are restricted to the `Administrateur` role
+- Logging of endpoint actions
+- Unit tests for all services
 
-Create the entities as outlined in the PDF linked in the Project 7 Course details. Then use Entity Framework's Code-First approach to create the database and all tables required. 
+## Prerequisites
+- [.NET 6.0 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/6.0)
+- MSSQL Server Developer or Express 2019, with SQL Server Management Studio (SSMS)
+  - [MSSQL](https://www.microsoft.com/en-us/sql-server/sql-server-downloads)
+  - [SSMS](https://docs.microsoft.com/en-us/sql/ssms/download-sql-server-management-studio-ssms?view=sql-server-ver16)
 
-In order for the database to be correctly created, you must meet the prerequisites below and change the connection strings to point to the MSSQL Server running on you your local PC.
+>Note: earlier versions of MSSQL Server should work fine, but have not been tested.
 
-**Prerequisites**: MSSQL Developer 2019 or Express 2019 has been installed along with Microsoft SQL Server Management Studio (SSMS).
+## Installation
+### 1. Set the connection string
+In the **P7CreateRestApi** project, update the connection string in the `appsettings.json` file :
+```json
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=.;Database=YOUR_DATABASE_NAME;Trusted_Connection=True;MultipleActiveResultSets=false"
+  }
+```
+If you use **MSSQL Express**, you most likely need `Server=.\\SQLEXPRESS`:
 
-MSSQL: https://www.microsoft.com/en-us/sql-server/sql-server-downloads
+```json
+"DefaultConnection": "Server=.\\SQLEXPRESS;Database=YOUR_DATABASE_NAME;Trusted_Connection=True;MultipleActiveResultSets=false"
+```
 
-SSMS: https://docs.microsoft.com/en-us/sql/ssms/download-sql-server-management-studio-ssms?view=sql-server-ver16
+### 2. Configure user secrets
+To run the application, configure the following user secrets :
+- `JWT:Key` : secret key used to sign JWT tokens
+- `InitialAdminPassword` : password for the initial administrator account
+  >Password requirements :
+  >- At least 8 characters
+  >- At least one uppercase letter
+  >- At least one number
+  >- At least one special character
 
-*Note: earlier versions of MSSQL Server should work fine, but have not been tested.
+From the project directory :
+```bash
+dotnet user-secrets init
+dotnet user-secrets set "JWT:Key" "YOUR_SECRET_KEY_AT_LEAST_32_CHARACTERS"
+dotnet user-secrets set "InitialAdminPassword" "YOUR_SECURE_ADMIN_PASSWORD"
+```
 
-*In the P7CreateRestApi project, open the appsettings.json file.*
+### 3. Create the database
 
-You will see the ConnectionStrings section which defines the connection strings for the database used in this application.
+If you do not have the Entity Framework tool yet, install it :
+```bash
+dotnet tool install --global dotnet-ef
+```
+From the project directory, apply the Entity Framework migrations :
+```bash
+dotnet ef database update
+```
+Or, in Visual Studio, use the Package Manager Console : `Update-Database`.
 
-      "ConnectionStrings":
-      {
-        "DefaultConnection": "Server=.;Database=YOUR DATABASE NAME;Trusted_Connection=True;MultipleActiveResultSets=true"
-      }
+### 4. Run the application
+From the project directory :
+```bash
+dotnet run
+```
+You can then test the API with **Swagger**. The address is shown in the console (usually `/swagger`).
 
-There are different versions of MSSQL (please use MSSQL for this project and not another database) and when setting up the database server, there are different options that will change the configuration, so the connection strings defined may not work.
+## Initial data
+On the first run, the application automatically creates the following initial data :
+- 2 roles : `Administrateur` and `Utilisateur`
+- 1 user : username `admin`, assigned to the `Administrateur` role
 
-The connection strings defined in the project are setup for MSSQL Server Standard 2019. The installation has not created an instance name, so the server is just referred to as "." which means the default instance of MSSQL server running on the current machine. The built in Windows user which should be setup in MSSQL server by default during installation.
+>**Note :** Role names are defined as constants in the `Constants/Roles` class
 
-If you have installed MSSQL Express, the value to use for Server is most likely .\SQLEXPRESS, so for example, your database  connection string would be: -
+## Authentication
+1. Call `POST /Login` with the username `admin` and the password you set in `InitialAdminPassword` :
+   ```json
+   {
+     "userName": "admin",
+     "password": "YOUR_SECURE_ADMIN_PASSWORD"
+   }
+   ```
+2. Copy the JWT token from the response
+3. In Swagger, click **Authorize** and paste the token to use the other endpoints
 
-    "DefaultConnection": "Server=.\SQLEXPRESS;Database=YOUR DATABASE NAME;Trusted_Connection=True;MultipleActiveResultSets=true"
+## Tests
+Run the unit tests from the solution directory :
+```bash
+dotnet test
+```
 
-
-You will need to implement **JWT Authentication** and **Authorization** using **Microsoft Identity**. 
-
-If you have trouble connecting, first try to connection using Microsoft SQL Server Management Studio (make sure authentication type  is "Windows Authentication"), or refer to https://sqlserver-help.com/2011/06/19/help-whats-my-sql-server-name/.
-If you still have trouble, please ask your mentor for assistance.
+## Developer
+Elodie MOREL  
+Project 7 of the OpenClassrooms path **Back-end developer: .NET**
